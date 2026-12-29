@@ -1,0 +1,10 @@
+* text=auto eol=lf
+
+*.sh text eol=lf
+*.c text
+*.h text
+*.S text
+*.md text
+
+*.png binary
+*.zip binary

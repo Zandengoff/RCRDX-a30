@@ -1,0 +1,31 @@
+# Local game data and analysis inputs (never redistribute)
+gamedata-candidates/
+inventory-*/
+*.apk
+*.obb
+*.so
+*.bfp
+*.bap
+api_key.txt
+*.rsv
+classes.txt
+
+# Build outputs
+port/miyooa30/build/
+port/miyooa30/dist/
+*.o
+*.d
+*.a
+*.elf
+*.stripped
+*.zip
+
+# Logs and editor/OS noise
+*.log
+*.prev
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+__pycache__/
+*.pyc
