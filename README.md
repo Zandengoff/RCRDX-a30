@@ -100,12 +100,19 @@ Documentation:
 | Game | Retro City Rampage DX (Android) |
 | Package | `com.vblank.RCRDX` |
 | ABI | **`armeabi-v7a`** (arm64-only builds are rejected with a message) |
+| Tested version | v1.0.7 (versionCode 16) |
+| Tested APK CRC32 | `9f85df4d` |
+| Tested APK SHA-256 | `1403fd1dfdaf59bf95144e517a03311d26a5dfb4a3e7353e393b0ec270ad5c89` |
 | Game library | `lib/armeabi-v7a/libRCRDX.so` inside the APK |
 | Device | Miyoo A30 / spruceOS (ARMv7, glibc 2.23, Mali-400) |
 | Free space | About 200 MB at first-run setup |
 
 Retro City Rampage DX ships everything inside the APK `assets/` folder; there
 is no separate OBB. The port needs the `armeabi-v7a` build of the APK.
+Development and hardware verification used the 5play.ru 1.0.7 `armeabi-v7a`
+APK (`RCR-DX-v1.0.7-5play.apk`, 10,159,083 bytes; versionName 1.0.7,
+versionCode 16; CRC32 `9f85df4d`). Other `armeabi-v7a` APKs with the same
+library layout should work, but have not been verified.
 
 ### Steps
 
