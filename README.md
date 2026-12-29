@@ -86,7 +86,10 @@ platform holder.
 - No SD-card debug logging beyond `/tmp/rcr.log`; FPS/diagnostic state stays
   in RAM.
 
-Technical notes and verification results: [`docs/A30.md`](docs/A30.md)
+Documentation:
+
+- Technical notes and verification status: [`docs/A30.md`](docs/A30.md)
+- Build from source: [`docs/BUILDING.md`](docs/BUILDING.md)
 
 ## Install
 
@@ -162,55 +165,6 @@ The A30 has one analog stick and no touch screen; the touch-control overlay
 and touch-specific options are disabled. The PortMaster port's right-stick aim
 has no A30 equivalent; button attacks cover it. Keyboard fallback keys follow
 the JSR port's device-validated set.
-
-## Build from source
-
-The port builds inside the shared `a30-toolchain:latest` Docker image (GCC
-13.3 ARM hard-float cross compiler targeting the A30's glibc 2.23 / kernel
-3.4). No game files are needed to build.
-
-```sh
-sh port/miyooa30/build.sh
-sh port/miyooa30/scripts/check-a30.sh
-sh port/miyooa30/scripts/check-imports.sh /path/to/libRCRDX.so
-sh port/miyooa30/scripts/load-only.sh /path/to/folder-with-libRCRDX.so
-sh port/miyooa30/scripts/package-a30.sh
-```
-
-Outputs land in `port/miyooa30/build/a30/` (`rcr_a30`, `rcrsetup`) and the
-release zip in `port/miyooa30/dist/Retro-City-Rampage-DX-A30.zip`. Both
-`build/` and `dist/` are git-ignored.
-
-Toolchain requirements, source layout and troubleshooting:
-[`port/miyooa30/README.md`](port/miyooa30/README.md)
-
-## Status and verification
-
-Host-side gates passed (against the 5play 1.0.7 `armeabi-v7a` build):
-
-- `check-imports.sh`: the import table matches the library's 226-symbol UND
-  set in both directions.
-- `check-a30.sh`: 32-bit ARM ELF, glibc floor ≤ 2.23, no host `libstdc++`,
-  clean `DT_NEEDED` with no absolute build paths.
-- `load-only.sh` under `qemu-arm`: **0 unresolved imports**, 32 bridge hooks
-  installed, all engine entry points found, constructors ran, `JNI_OnLoad`
-  returned `0x10004`.
-
-Verified on A30 hardware:
-
-- Boot through the launcher/setup screen, title screen, main menu, Story Mode
-  menu, New Game; upright full-screen rendering on the 480×640 panel.
-- Audio reaches ALSA through the ring buffer; title, menu and in-game music
-  and SFX are audible.
-- Real-pad and keyboard input drive menus and gameplay; the printed A/B/X/Y
-  labels match the game's prompts.
-- The first-time driving-controls prompt accepts Manual/Automatic and manual
-  driving accelerates and brakes with the triggers resting cleanly.
-- Title music keeps looping past its 2:24 track length.
-- HOME exits cleanly (status 0) and the spruce menu reopens.
-- First-run extraction produces a verified game folder and menu icon.
-
-See [`docs/A30.md`](docs/A30.md) for the technical notes behind these results.
 
 ## Known limitations
 
