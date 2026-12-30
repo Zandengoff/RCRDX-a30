@@ -16,6 +16,8 @@ int rcr_ui_init(RcrSetupUi *ui);
 void rcr_ui_free(RcrSetupUi *ui);
 void rcr_ui_reset(RcrSetupUi *ui);
 void rcr_ui_clear(RcrSetupUi *ui, uint32_t color);
+void rcr_ui_background_solid(RcrSetupUi *ui, uint32_t color);
+int rcr_ui_background_image(RcrSetupUi *ui, const uint8_t *rgba, unsigned w, unsigned h);
 void rcr_ui_rect(RcrSetupUi *ui, int x, int y, int w, int h, uint32_t color);
 void rcr_ui_frame(RcrSetupUi *ui, int x, int y, int w, int h, int t, uint32_t color);
 void rcr_ui_text(RcrSetupUi *ui, int x, int y, int scale, uint32_t color, const char *text);

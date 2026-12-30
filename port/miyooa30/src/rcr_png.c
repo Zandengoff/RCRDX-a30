@@ -1,5 +1,5 @@
-/* Minimal PNG decoder for the un-interlaced 8-bit RGB/RGBA images used by the
- * Android data.  Returns malloc'd RGBA8. */
+/* Minimal PNG decoder for the un-interlaced 8-bit RGB/RGBA/indexed images
+ * used by the Android data.  Returns malloc'd RGBA8. */
 #include <stdint.h>
 #include <stdlib.h>
 #include <string.h>
@@ -32,6 +32,11 @@ uint8_t *rcr_png_decode(const uint8_t *png, size_t size, unsigned *width,
   uint8_t *idat = NULL;
   size_t idat_len = 0;
   int have_header = 0;
+  uint8_t palette[256 * 3];
+  uint8_t pal_alpha[256];
+  size_t pal_entries = 0;
+  memset(palette, 0, sizeof palette);
+  memset(pal_alpha, 255, sizeof pal_alpha);
 
   while (at + 12 <= size) {
     uint32_t len = be32(png + at);
@@ -46,6 +51,17 @@ uint8_t *rcr_png_decode(const uint8_t *png, size_t size, unsigned *width,
       color = data[9];
       interlace = data[12];
       have_header = 1;
+    } else if (!memcmp(type, "PLTE", 4)) {
+      size_t n = len / 3;
+      if (n > 256)
+        n = 256;
+      memcpy(palette, data, n * 3);
+      pal_entries = n;
+    } else if (!memcmp(type, "tRNS", 4)) {
+      size_t n = len;
+      if (n > 256)
+        n = 256;
+      memcpy(pal_alpha, data, n);
     } else if (!memcmp(type, "IDAT", 4)) {
       uint8_t *grown = realloc(idat, idat_len + len);
       if (!grown)
@@ -59,14 +75,16 @@ uint8_t *rcr_png_decode(const uint8_t *png, size_t size, unsigned *width,
     at += 12u + len;
   }
 
+  int is_palette = color == 3;
   if (!have_header || !idat_len || depth != 8 || interlace != 0 || w == 0 ||
       h == 0 || w > ICON_MAX_DIM || h > ICON_MAX_DIM ||
-      (color != 2 && color != 6)) {
+      (color != 2 && color != 6 && color != 3) ||
+      (is_palette && pal_entries == 0)) {
     free(idat);
     return NULL;
   }
 
-  unsigned channels = color == 6 ? 4 : 3;
+  unsigned channels = color == 6 ? 4 : color == 2 ? 3 : 1;
   size_t stride = (size_t)w * channels;
   size_t raw_size = (stride + 1) * h;
   uint8_t *raw = malloc(raw_size);
@@ -120,10 +138,23 @@ uint8_t *rcr_png_decode(const uint8_t *png, size_t size, unsigned *width,
     for (unsigned x = 0; x < w; x++) {
       uint8_t *out = rgba + ((size_t)y * w + x) * 4;
       const uint8_t *p = line + (size_t)x * channels;
-      out[0] = p[0];
-      out[1] = p[1];
-      out[2] = p[2];
-      out[3] = channels == 4 ? p[3] : 255;
+      if (is_palette) {
+        unsigned idx = p[0];
+        if (idx < pal_entries) {
+          out[0] = palette[idx * 3];
+          out[1] = palette[idx * 3 + 1];
+          out[2] = palette[idx * 3 + 2];
+          out[3] = pal_alpha[idx];
+        } else {
+          out[0] = out[1] = out[2] = 0;
+          out[3] = 255;
+        }
+      } else {
+        out[0] = p[0];
+        out[1] = p[1];
+        out[2] = p[2];
+        out[3] = channels == 4 ? p[3] : 255;
+      }
     }
     memcpy(prev, line, stride);
   }

@@ -96,7 +96,9 @@ int rcr_ui_init(RcrSetupUi *ui) {
     memset(ui, 0, sizeof *ui);
     ui->pixels = calloc((size_t)RCR_UI_W * RCR_UI_H, 4);
     ui->background = calloc((size_t)RCR_UI_W * RCR_UI_H, 4);
-    return ui->pixels && ui->background ? 0 : -1;
+    if (!ui->pixels || !ui->background) return -1;
+    rcr_ui_background_solid(ui, rcr_rgba(10, 16, 10, 255));
+    return 0;
 }
 void rcr_ui_free(RcrSetupUi *ui) {
     free(ui->pixels); free(ui->background); free(ui->logo);
@@ -107,6 +109,47 @@ void rcr_ui_clear(RcrSetupUi *ui, uint32_t color) {
 }
 void rcr_ui_reset(RcrSetupUi *ui) {
     memcpy(ui->pixels, ui->background, (size_t)RCR_UI_W * RCR_UI_H * 4);
+}
+void rcr_ui_background_solid(RcrSetupUi *ui, uint32_t color) {
+    for (int i = 0; i < RCR_UI_W * RCR_UI_H; i++) ui->background[i] = color | 0xff000000u;
+    rcr_ui_reset(ui);
+}
+int rcr_ui_background_image(RcrSetupUi *ui, const uint8_t *rgba, unsigned w, unsigned h) {
+    if (!ui || !rgba || !w || !h) return -1;
+    uint32_t base = rcr_rgba(10, 16, 10, 255);
+    for (int i = 0; i < RCR_UI_W * RCR_UI_H; i++) ui->background[i] = base;
+    unsigned tw = RCR_UI_W;
+    unsigned th = (unsigned)((uint64_t)h * tw / w);
+    if (th > RCR_UI_H) {
+        th = RCR_UI_H;
+        tw = (unsigned)((uint64_t)w * th / h);
+    }
+    if (!tw || !th) return -1;
+    int ox = (RCR_UI_W - (int)tw) / 2;
+    int oy = (RCR_UI_H - (int)th) / 2;
+    /* Dim the artwork slightly so the setup text stays readable on top. */
+    const unsigned dim = 185;
+    const unsigned keep = 255 - dim;
+    for (unsigned y = 0; y < th; y++) {
+        unsigned sy = (unsigned)((uint64_t)y * h / th);
+        if (sy >= h) sy = h - 1;
+        for (unsigned x = 0; x < tw; x++) {
+            unsigned sx = (unsigned)((uint64_t)x * w / tw);
+            if (sx >= w) sx = w - 1;
+            const uint8_t *s = rgba + ((size_t)sy * w + sx) * 4;
+            unsigned a = s[3];
+            unsigned r = (s[0] * a + 10u * (255u - a)) / 255u;
+            unsigned g = (s[1] * a + 16u * (255u - a)) / 255u;
+            unsigned b = (s[2] * a + 10u * (255u - a)) / 255u;
+            r = (r * dim + 10u * keep) / 255u;
+            g = (g * dim + 16u * keep) / 255u;
+            b = (b * dim + 10u * keep) / 255u;
+            ui->background[(oy + (int)y) * RCR_UI_W + ox + (int)x] =
+                px(r, g, b, 255);
+        }
+    }
+    rcr_ui_reset(ui);
+    return 0;
 }
 void rcr_ui_rect(RcrSetupUi *ui, int x, int y, int w, int h, uint32_t color) {
     if (w < 0) { x += w; w = -w; }

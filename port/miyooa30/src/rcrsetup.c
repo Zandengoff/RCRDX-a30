@@ -26,6 +26,7 @@
 #include "a30.h"
 #include "rcr_setup_platform.h"
 #include "rcr_setup_ui.h"
+#include "rcr_png.h"
 #include "rcr_zip.h"
 #include "util.h"
 
@@ -36,10 +37,11 @@ static char current_phase[64];
 static unsigned long long last_present;
 
 static void chrome(void) {
-  rcr_ui_clear(&ui, 0x101410ffu);
+  rcr_ui_rect(&ui, 0, 0, RCR_UI_W, 4, rcr_rgba(0, 255, 51, 255));
 }
 
 static void label(int x, int y, int scale, uint32_t color, const char *text) {
+  rcr_ui_text(&ui, x + 2, y + 2, scale, rcr_rgba(0, 0, 0, 255), text);
   rcr_ui_text(&ui, x, y, scale, color, text);
 }
 
@@ -57,30 +59,31 @@ static void draw_progress(const char *file) {
   char line[96];
   rcr_ui_reset(&ui);
   chrome();
-  label(24, 18, 2, 0x00ff33ffu, "FIRST-RUN SETUP");
-  label(24, 46, 1, 0xdcecdcffu, "RETRO CITY RAMPAGE DX - APK INSTALL");
+  label(24, 18, 2, rcr_rgba(0, 255, 51, 255), "FIRST-RUN SETUP");
+  label(24, 46, 1, rcr_rgba(220, 236, 220, 255),
+        "RETRO CITY RAMPAGE DX - APK INSTALL");
 
   snprintf(line, sizeof line, "%u%%", current_percent);
-  label(24, 70, 4, 0x00ff33ffu, line);
+  label(24, 70, 4, rcr_rgba(0, 255, 51, 255), line);
   rcr_ui_progress(&ui, 24, 130, RCR_UI_W - 48, 28, current_percent);
 
-  label(24, 172, 1, 0xeef6eeffu, current_phase);
+  label(24, 172, 1, rcr_rgba(238, 246, 238, 255), current_phase);
   if (file && *file) {
     char name[64];
     snprintf(name, sizeof name, "%s", file);
-    label(24, 198, 1, 0x00ff33ffu, name);
+    label(24, 198, 1, rcr_rgba(0, 255, 51, 255), name);
   }
-  label(24, RCR_UI_H - 26, 1, 0x00ff33ffu, "RCRDX - A30 PORT");
+  label(24, RCR_UI_H - 26, 1, rcr_rgba(0, 255, 51, 255), "RCRDX - A30 PORT");
   a30_ui_present(ui.pixels);
 }
 
 static void show_error(const char *title, const char *line1, const char *line2) {
   rcr_ui_reset(&ui);
   chrome();
-  label(24, 30, 2, 0xff5c5cffu, title);
-  label(24, 84, 1, 0xeef6eeffu, line1);
+  label(24, 30, 2, rcr_rgba(255, 92, 92, 255), title);
+  label(24, 84, 1, rcr_rgba(238, 246, 238, 255), line1);
   if (line2)
-    label(24, 108, 1, 0xeef6eeffu, line2);
+    label(24, 108, 1, rcr_rgba(238, 246, 238, 255), line2);
   a30_ui_present(ui.pixels);
   a30_ui_wait(8000);
 }
@@ -126,6 +129,33 @@ static char *find_apk(void) {
 }
 
 /* ---------------------------------------------------------- install steps */
+
+static void load_background(const char *apk) {
+  static const char *entries[] = {"res/drawable-xhdpi/banner.png",
+                                  "res/drawable-hdpi/banner.png",
+                                  "res/drawable/banner.png",
+                                  "res/drawable-mdpi/banner.png",
+                                  "res/drawable-nodpi/banner.png", NULL};
+  for (int i = 0; entries[i]; i++) {
+    size_t size = 0;
+    uint8_t *png = rcr_zip_read(apk, entries[i], &size);
+    if (!png)
+      continue;
+    unsigned w = 0, h = 0;
+    uint8_t *rgba = rcr_png_decode(png, size, &w, &h);
+    free(png);
+    if (!rgba)
+      continue;
+    int ok = rcr_ui_background_image(&ui, rgba, w, h) == 0;
+    free(rgba);
+    if (ok) {
+      rcr_log("[setup] background: %s (%ux%u)", entries[i], w, h);
+      return;
+    }
+  }
+  rcr_log("[setup] no usable banner.png in the APK; using solid background");
+  rcr_ui_background_solid(&ui, rcr_rgba(10, 16, 10, 255));
+}
 
 static int move_file(const char *from, const char *to) {
   if (rename(from, to) == 0)
@@ -349,6 +379,7 @@ int rcr_setup_run(const char *dir) {
     return 1;
   }
   rcr_log("[setup] APK: %s", apk);
+  load_background(apk);
 
   current_percent = 0;
   snprintf(current_phase, sizeof current_phase, "PREPARING");
