@@ -21,7 +21,7 @@
  *   physical X (top)    = attack/shoot              -> KEYCODE_BUTTON_X 99
  *   physical Y (left)   = enter vehicle/radio       -> KEYCODE_BUTTON_Y 100
  *   L1/R1 (rear)        = shoulders                -> 102/103
- *   Start = pause -> KEYCODE_MENU 82, Select = map -> KEYCODE_BACK 4
+ *   Start -> KEYCODE_BACK 4, Select -> KEYCODE_MENU 82 (swapped)
  *   d-pad -> OnHat(0, 0, x, y) with x/y in -1..1, stick -> OnJoy axes 0/1
  *   L2/R2 (rear) -> OnJoy axes 4/5 (SDL triggers: rest -1.0, full +1.0)
  *   Home/Esc/Guide -> nativeQuit (posts SDL_QUIT; SDL_main returns)
@@ -278,8 +278,8 @@ static void inject_buttons(const PadBits *p) {
     { p->special, g_keys.special, RCR_KEYCODE_BUTTON_Y },
     { p->l1, g_keys.l1, RCR_KEYCODE_BUTTON_L1 },
     { p->r1, g_keys.r1, RCR_KEYCODE_BUTTON_R1 },
-    { p->start, g_keys.start, RCR_KEYCODE_MENU },
-    { p->select, g_keys.select, RCR_KEYCODE_BACK },
+    { p->start, g_keys.start, RCR_KEYCODE_BACK },
+    { p->select, g_keys.select, RCR_KEYCODE_MENU },
   };
   for (unsigned i = 0; i < sizeof b / sizeof b[0]; i++) {
     if (b[i].now && !b[i].was) {
