@@ -85,8 +85,8 @@ Documentation:
 
 Retro City Rampage DX ships everything inside the APK `assets/` folder; there
 is no separate OBB. The port needs the `armeabi-v7a` build of the APK.
-Development and hardware verification used the 5play.ru 1.0.7 `armeabi-v7a`
-APK (`RCR-DX-v1.0.7-5play.apk`, 10,159,083 bytes; versionName 1.0.7,
+Development and hardware verification used a 1.0.7 `armeabi-v7a` APK
+(`RCR-DX-v1.0.7-5play.apk`, 10,159,083 bytes; versionName 1.0.7,
 versionCode 16; CRC32 `9f85df4d`). Other `armeabi-v7a` APKs with the same
 library layout should work, but have not been verified.
 
