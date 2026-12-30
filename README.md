@@ -48,43 +48,19 @@ platform holder.
 
 ## A30 port features
 
-- Native 32-bit ARM hard-float ELF host; the game's soft-float
-  `armeabi-v7a` library is loaded by the `so_util` loader with a complete
-  bionic ABI bridge (226 imports, verified 0 unresolved under QEMU and on
-  device).
-- The engine's static SDL2 window/GL/audio entry points are hooked onto the
-  host window, context and rotated present; the engine renders 640×480 and
-  `a30_present` rotates it into the 480×640 panel.
-- 640×480 GLES2 on the Mali-400, including the ES1 fixed-function sprite path
-  (`glOrthof`, `glVertexPointer`, `glDrawTexfOES`, ...) which the device
-  driver exports natively.
-- Audio: the engine's chiptune/tracker mixer reaches ALSA through the app
-  Activity's `audioInit` / `audioWriteShortBuffer` JNI answers feeding a
-  tightly paced SDL2 ring-buffer device (48 kHz, S16, mono).
-- Input: A30 pad injected into the engine's static SDL through its exported
-  `Android_OnPadDown/OnJoy/OnHat/OnKeyDown` event functions; game controller,
-  raw joystick and keyboard-scancode tiers handle A30 firmware differences;
-  `A30_PAD_PROBE=1` logs raw numbers to settle the mapping on a build.
-- Correct A30 button labels: printed **A** (right) confirms/jumps/accelerates,
-  printed **B** (bottom) cancels/brakes, printed **X/Y** match the in-game
-  prompts; the rear triggers are analogue axes.
-- Driving-controls fix: resting trigger axes are driven to `-1.0` every tick
-  so the engine never sees phantom `A`/`B` presses; the first-time
-  “SELECT YOUR DRIVING CONTROLS” prompt accepts Manual or Automatic and
-  manual driving accelerates/brakes correctly.
-- Music-loop fixes: the title theme loops instead of stopping after one
-  play-through, and radio music keeps playing during the driving-controls
-  freeze prompt.
-- On-device first-run **setup screen** that extracts the APK (library +
-  `assets/` + banner art + `classes.txt`) with progress; the APK is deleted
-  after a verified install unless `RCR_KEEP_APK=1`.
-- Runtime-generated spruceOS menu artwork (`Imgs/Retro City Rampage
-  DX.png` and `.qoi`) cropped from the APK's `res/drawable-*/banner.png`.
-- Android-only menu rows removed (Google Play sign-in, touch-button size /
-  spacing / position); the touch-screen overlay is suppressed.
-- **HOME / ESC** exits cleanly through `nativeQuit` back to the spruce menu.
-- No SD-card debug logging beyond `/tmp/rcr.log`; FPS/diagnostic state stays
-  in RAM.
+- Native ARMv7 port of the game's Android runtime for the Miyoo A30.
+- Full-screen 640×480 GLES2 rendering on the Mali-400, rotated into the
+  480×640 panel.
+- Low-latency audio through ALSA.
+- Controller support mapped to the A30's printed buttons, D-pad, analog stick
+  and rear triggers, with keyboard fallback.
+- First-run setup screen that extracts the game library and assets from your
+  APK with on-screen progress, verifies the result and removes the APK.
+- Automatic spruceOS menu artwork generated from the APK's banner art.
+- Android-only menu entries and the touch-screen control overlay removed.
+- Clean **HOME / ESC** exit back to the spruce menu.
+- Driving-controls prompt and manual driving work with the A30 pad.
+- Title theme and in-game radio music keep looping correctly.
 
 Documentation:
 
