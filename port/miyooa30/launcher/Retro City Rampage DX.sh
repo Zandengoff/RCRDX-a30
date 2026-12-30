@@ -64,7 +64,13 @@ done
 
 # ── First-run data extraction ─────────────────────────────────────────────
 if [ ! -f libRCRDX.so ] || [ ! -f assets/gamedata_ios.bfp ]; then
-    APK="$(ls -1 ./*.apk 2>/dev/null | head -1)"
+    APK=""
+    for f in ./*; do
+        [ -f "$f" ] || continue
+        case "$f" in
+            *.[aA][pP][kK]) APK="$f"; break ;;
+        esac
+    done
     [ -n "$APK" ] || fail "missing the game APK (Retro City Rampage DX, armeabi-v7a build)"
 
     FREE_KB=$(df -k . | awk 'NR==2 {print $4}')

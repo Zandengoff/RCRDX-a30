@@ -118,7 +118,10 @@ static char *find_apk(void) {
   char *found = NULL;
   while ((e = readdir(d)) != NULL) {
     size_t n = strlen(e->d_name);
-    if (n > 4 && !strcmp(e->d_name + n - 4, ".apk")) {
+    if (n > 4 && tolower((unsigned char)e->d_name[n - 4]) == '.' &&
+        tolower((unsigned char)e->d_name[n - 3]) == 'a' &&
+        tolower((unsigned char)e->d_name[n - 2]) == 'p' &&
+        tolower((unsigned char)e->d_name[n - 1]) == 'k') {
       snprintf(path, sizeof path, "./%s", e->d_name);
       found = path;
       break;
